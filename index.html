@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marzano 21">
+<meta name="theme-color" content="#1a1a2e">
+<title>Marzano's 21 Leadership Responsibilities — Flash Cards + Quiz</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    padding: 20px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Screen header ── */
+  .screen-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 25px 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    border-radius: 12px;
+  }
+  .screen-header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+  .screen-header p { font-size: 0.85rem; opacity: 0.8; }
+
+  .instructions {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #555;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+
+  /* ── Card grid ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .card {
+    perspective: 900px;
+    height: 260px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+  }
+
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    border: 2px solid #ddd;
+    text-align: center;
+  }
+
+  .card-front { background: #fff; }
+
+  .card-number {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    background: #1a1a2e;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-tag {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-a { background: #e8f5e9; color: #2e7d32; }
+  .tag-b { background: #e3f2fd; color: #1565c0; }
+  .tag-c { background: #fff3e0; color: #e65100; }
+  .tag-d { background: #f3e5f5; color: #7b1fa2; }
+  .tag-s { background: #fce4ec; color: #c62828; }
+
+  .card-title { font-size: 1.2rem; font-weight: 700; color: #1a1a2e; line-height: 1.3; }
+  .card-hint { margin-top: 12px; font-size: 0.72rem; color: #999; font-style: italic; }
+
+  .card-back {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    transform: rotateY(180deg);
+  }
+  .card-back .card-number { background: rgba(255,255,255,0.2); }
+  .card-definition { font-size: 0.88rem; line-height: 1.55; }
+
+  .card-memory-tip {
+    margin-top: 14px;
+    font-size: 0.75rem;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    border-left: 3px solid #ffd700;
+    text-align: left;
+    width: 100%;
+  }
+  .card-memory-tip strong { color: #ffd700; }
+
+  .flip-prompt { position: absolute; bottom: 10px; font-size: 0.65rem; color: #bbb; }
+  .card-back .flip-prompt { color: rgba(255,255,255,0.4); }
+
+  .print-definition { display: none; }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 900px;
+    margin: 30px auto 20px;
+    padding: 18px 24px;
+    background: #fff;
+    border-radius: 12px;
+    border: 2px solid #ddd;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .legend-title { font-weight: 700; font-size: 0.85rem; color: #1a1a2e; width: 100%; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; }
+  .dot-a { background: #2e7d32; }
+  .dot-b { background: #1565c0; }
+  .dot-c { background: #e65100; }
+  .dot-d { background: #7b1fa2; }
+  .dot-s { background: #c62828; }
+
+  /* ── Controls ── */
+  .controls { text-align: center; margin-bottom: 20px; }
+  .controls button {
+    background: #1a1a2e;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin: 0 6px;
+    transition: background 0.2s;
+  }
+  .controls button:hover { background: #2d2d5e; }
+  .controls .quiz-btn {
+    background: linear-gradient(135deg, #e65100, #ff8f00);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 12px 30px;
+  }
+  .controls .quiz-btn:hover { background: linear-gradient(135deg, #bf360c, #e65100); }
+
+  /* ══════════════════════════════════════
+     QUIZ OVERLAY
+     ══════════════════════════════════════ */
+  .quiz-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,30,0.92);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .quiz-overlay.active { display: flex; }
+
+  .quiz-container {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 0;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* Quiz header bar */
+  .quiz-header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    padding: 20px 28px;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .quiz-header-left h2 { font-size: 1.1rem; }
+  .quiz-header-left .quiz-subtitle { font-size: 0.75rem; opacity: 0.7; margin-top: 2px; }
+  .quiz-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .quiz-close:hover { background: rgba(255,255,255,0.3); }
+
+  /* Progress bar */
+  .quiz-progress-bar {
+    height: 4px;
+    background: #e0e0e0;
+    position: relative;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e65100, #ff8f00);
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Score strip */
+  .quiz-score-strip {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px 28px;
+    background: #f8f9fa;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-bottom: 1px solid #eee;
+  }
+  .score-correct { color: #2e7d32; }
+  .score-wrong { color: #c62828; }
+  .score-remaining { color: #666; }
+
+  /* Question body */
+  .quiz-body { padding: 28px; }
+
+  .quiz-question-type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+    margin-bottom: 10px;
+  }
+
+  .quiz-question {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #1a1a2e;
+    margin-bottom: 22px;
+  }
+
+  /* Answer options */
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    background: #fff;
+  }
+  .quiz-option:hover { border-color: #1a1a2e; background: #f8f9fa; }
+
+  .quiz-option .option-letter {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f0f2f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #1a1a2e;
+  }
+
+  .quiz-option.selected { border-color: #1565c0; background: #e3f2fd; }
+  .quiz-option.selected .option-letter { background: #1565c0; color: #fff; }
+
+  .quiz-option.correct { border-color: #2e7d32; background: #e8f5e9; }
+  .quiz-option.correct .option-letter { background: #2e7d32; color: #fff; }
+
+  .quiz-option.wrong { border-color: #c62828; background: #fce4ec; }
+  .quiz-option.wrong .option-letter { background: #c62828; color: #fff; }
+
+  .quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+  .quiz-option.correct.disabled { opacity: 1; }
+  .quiz-option.wrong.disabled { opacity: 1; }
+
+  /* Feedback */
+  .quiz-feedback {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: #e8f5e9; border-left: 4px solid #2e7d32; color: #1b5e20; }
+  .quiz-feedback.wrong-fb { background: #fce4ec; border-left: 4px solid #c62828; color: #b71c1c; }
+  .quiz-feedback strong { display: block; margin-bottom: 4px; font-size: 0.9rem; }
+
+  /* Action buttons */
+  .quiz-actions {
+    padding: 18px 28px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .quiz-btn-next, .quiz-btn-finish {
+    padding: 11px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .quiz-btn-next {
+    background: #1a1a2e;
+    color: #fff;
+  }
+  .quiz-btn-next:hover { background: #2d2d5e; }
+  .quiz-btn-next:disabled { background: #ccc; cursor: default; }
+
+  .quiz-btn-finish {
+    background: linear-gradient(135deg, #e65100, #ff8f00);
+    color: #fff;
+    display: none;
+  }
+  .quiz-btn-finish:hover { background: linear-gradient(135deg, #bf360c, #e65100); }
+
+  /* ── Results screen ── */
+  .quiz-results { display: none; padding: 36px 28px; text-align: center; }
+  .quiz-results.show { display: block; }
+  .quiz-results h2 { font-size: 1.4rem; margin-bottom: 6px; color: #1a1a2e; }
+  .quiz-results .result-subtitle { font-size: 0.85rem; color: #666; margin-bottom: 24px; }
+
+  .result-score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .result-score-ring svg { transform: rotate(-90deg); }
+  .result-score-ring .ring-bg { fill: none; stroke: #e0e0e0; stroke-width: 10; }
+  .result-score-ring .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .result-score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .result-score-text .pct { font-size: 2rem; font-weight: 800; color: #1a1a2e; }
+  .result-score-text .lbl { font-size: 0.7rem; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 24px;
+  }
+  .result-breakdown .rb-item { text-align: center; }
+  .result-breakdown .rb-num { font-size: 1.5rem; font-weight: 800; }
+  .result-breakdown .rb-lbl { font-size: 0.72rem; color: #999; text-transform: uppercase; }
+  .rb-correct .rb-num { color: #2e7d32; }
+  .rb-wrong .rb-num { color: #c62828; }
+
+  .result-missed { text-align: left; margin-top: 20px; }
+  .result-missed h3 { font-size: 0.9rem; margin-bottom: 12px; color: #c62828; }
+  .missed-item {
+    padding: 12px 16px;
+    background: #fce4ec;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .missed-item strong { color: #c62828; }
+  .missed-item .missed-def { color: #555; margin-top: 4px; }
+
+  .result-actions { margin-top: 24px; display: flex; gap: 10px; justify-content: center; }
+  .result-actions button {
+    padding: 11px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-retry { background: linear-gradient(135deg, #e65100, #ff8f00); color: #fff; }
+  .btn-retry:hover { background: linear-gradient(135deg, #bf360c, #e65100); }
+  .btn-close-results { background: #1a1a2e; color: #fff; }
+  .btn-close-results:hover { background: #2d2d5e; }
+  .btn-missed-only { background: #c62828; color: #fff; }
+  .btn-missed-only:hover { background: #a01515; }
+
+  /* ── Setup screen ── */
+  .quiz-setup { padding: 32px 28px; text-align: center; }
+  .quiz-setup h2 { font-size: 1.3rem; margin-bottom: 6px; }
+  .quiz-setup .setup-sub { font-size: 0.82rem; color: #666; margin-bottom: 28px; }
+
+  .setup-option-group { margin-bottom: 22px; text-align: left; }
+  .setup-option-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #999;
+    margin-bottom: 8px;
+  }
+
+  .setup-choices { display: flex; gap: 8px; flex-wrap: wrap; }
+  .setup-choice {
+    padding: 10px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+    font-weight: 500;
+  }
+  .setup-choice:hover { border-color: #1a1a2e; }
+  .setup-choice.active { border-color: #e65100; background: #fff3e0; color: #e65100; font-weight: 700; }
+
+  .btn-start-quiz {
+    margin-top: 24px;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, #e65100, #ff8f00);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-start-quiz:hover { background: linear-gradient(135deg, #bf360c, #e65100); }
+
+  /* ── PRINT STYLES ── */
+  /* ══════════════════════════════════════
+     MOBILE RESPONSIVE
+     ══════════════════════════════════════ */
+
+  /* Tablets and small laptops */
+  @media (max-width: 768px) {
+    body { padding: 12px; }
+    .screen-header { padding: 18px 14px; margin-bottom: 18px; }
+    .screen-header h1 { font-size: 1.3rem; }
+    .card-grid { grid-template-columns: 1fr; gap: 14px; }
+    .card { height: 220px; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .controls button { margin: 0; padding: 10px 16px; font-size: 0.82rem; }
+    .legend { padding: 14px 16px; gap: 10px; }
+  }
+
+  /* Phones — iPhone 16 is 393px logical width */
+  @media (max-width: 480px) {
+    body { padding: 8px; }
+
+    .screen-header { padding: 16px 12px; margin-bottom: 12px; border-radius: 10px; }
+    .screen-header h1 { font-size: 1.15rem; }
+    .screen-header p { font-size: 0.75rem; }
+
+    .instructions { font-size: 0.78rem; margin-bottom: 14px; }
+
+    .controls { gap: 6px; margin-bottom: 14px; }
+    .controls button { padding: 9px 12px; font-size: 0.78rem; border-radius: 6px; }
+    .controls .quiz-btn { padding: 11px 20px; font-size: 0.88rem; }
+
+    /* Cards: single column, shorter */
+    .card-grid { grid-template-columns: 1fr; gap: 12px; }
+    .card { height: 200px; }
+    .card-front, .card-back { padding: 16px; border-radius: 10px; }
+    .card-title { font-size: 1.05rem; }
+    .card-hint { font-size: 0.68rem; margin-top: 8px; }
+    .card-number { width: 22px; height: 22px; font-size: 0.6rem; top: 10px; left: 12px; }
+    .card-tag { font-size: 0.55rem; padding: 2px 8px; top: 10px; right: 12px; }
+    .card-definition { font-size: 0.82rem; }
+    .card-memory-tip { font-size: 0.7rem; padding: 6px 10px; margin-top: 10px; }
+
+    /* Legend compact */
+    .legend { padding: 12px 14px; gap: 8px; border-radius: 10px; margin: 16px auto 14px; }
+    .legend-title { font-size: 0.78rem; }
+    .legend-item { font-size: 0.68rem; }
+    .legend-dot { width: 10px; height: 10px; }
+
+    /* Quiz overlay: full screen on mobile */
+    .quiz-overlay { padding: 0; align-items: stretch; }
+    .quiz-container {
+      max-width: 100%;
+      max-height: 100vh;
+      border-radius: 0;
+      height: 100%;
+    }
+
+    .quiz-header {
+      padding: 14px 16px;
+      border-radius: 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .quiz-header-left h2 { font-size: 0.95rem; }
+    .quiz-header-left .quiz-subtitle { font-size: 0.68rem; }
+    .quiz-close { width: 32px; height: 32px; font-size: 1rem; }
+
+    .quiz-score-strip { padding: 8px 16px; font-size: 0.72rem; gap: 16px; }
+
+    .quiz-body { padding: 16px; }
+    .quiz-question-type { font-size: 0.65rem; margin-bottom: 8px; }
+    .quiz-question { font-size: 0.92rem; margin-bottom: 16px; line-height: 1.45; }
+
+    .quiz-options { gap: 8px; }
+    .quiz-option {
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      gap: 10px;
+      border-radius: 8px;
+      /* Bigger touch targets */
+      min-height: 48px;
+    }
+    .quiz-option .option-letter { width: 28px; height: 28px; font-size: 0.78rem; }
+
+    .quiz-feedback { font-size: 0.78rem; padding: 12px 14px; margin-top: 14px; border-radius: 8px; }
+
+    .quiz-actions { padding: 14px 16px 20px; }
+    .quiz-btn-next, .quiz-btn-finish { padding: 12px 24px; font-size: 0.85rem; width: 100%; text-align: center; }
+
+    /* Setup screen mobile */
+    .quiz-setup h2 { font-size: 1.1rem; }
+    .quiz-setup .setup-sub { font-size: 0.78rem; }
+    .setup-choices { flex-direction: column; }
+    .setup-choice { text-align: center; padding: 12px 16px; font-size: 0.82rem; }
+    .btn-start-quiz { width: 100%; padding: 14px; font-size: 0.95rem; }
+
+    /* Results mobile */
+    .result-score-ring { width: 120px; height: 120px; }
+    .result-score-ring svg { width: 120px; height: 120px; }
+    .result-score-text .pct { font-size: 1.6rem; }
+    .result-breakdown { gap: 20px; }
+    .result-breakdown .rb-num { font-size: 1.2rem; }
+    .result-missed h3 { font-size: 0.82rem; }
+    .missed-item { padding: 10px 12px; font-size: 0.78rem; border-radius: 6px; }
+    .result-actions { flex-direction: column; gap: 8px; }
+    .result-actions button { width: 100%; padding: 12px; font-size: 0.85rem; }
+
+    /* Confused pairs section */
+    .legend[style*="flex-direction:column"] div[style*="font-size"] { font-size: 0.75rem !important; line-height: 1.6 !important; }
+  }
+
+  /* Extra small phones */
+  @media (max-width: 360px) {
+    .card { height: 180px; }
+    .card-title { font-size: 0.95rem; }
+    .quiz-question { font-size: 0.85rem; }
+    .quiz-option { font-size: 0.78rem; padding: 10px 12px; }
+  }
+
+  /* ── Safe area for notched phones (iPhone) ── */
+  @supports (padding: env(safe-area-inset-top)) {
+    .quiz-header { padding-top: max(14px, env(safe-area-inset-top)); }
+    .quiz-actions { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; margin: 0; }
+    .screen-header, .instructions, .flip-prompt, .no-print, .quiz-overlay { display: none !important; }
+    .card-grid { grid-template-columns: 1fr 1fr; gap: 0; max-width: 100%; }
+    .card {
+      height: auto; min-height: 2.8in; perspective: none; cursor: default;
+      border: 1.5px dashed #999; page-break-inside: avoid; break-inside: avoid;
+    }
+    .card-inner { transform: none !important; transform-style: flat; position: relative; height: auto; }
+    .card-front { position: relative; border: none; border-radius: 0; padding: 16px 18px; min-height: 2.8in; }
+    .card-back { display: none; }
+    .card-front .print-definition { display: block !important; }
+    .card-tag, .card-number { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .card:nth-child(4n+1) { page-break-before: auto; }
+    .card:nth-child(4n+5) { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="screen-header no-print">
+  <h1>Marzano's 21 Leadership Responsibilities</h1>
+  <p>D016 — Leadership Foundations and Ethics | Flash Cards + Quiz Mode</p>
+</div>
+
+<!-- Mobile tip banner -->
+<div id="mobileTip" class="no-print" style="display:none;max-width:900px;margin:0 auto 14px;padding:10px 16px;background:#fff3e0;border:1px solid #ffe0b2;border-radius:8px;font-size:0.78rem;color:#e65100;text-align:center;line-height:1.4;">
+  Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to use this like an app!
+  <span onclick="this.parentElement.style.display='none'" style="margin-left:8px;cursor:pointer;font-weight:700;">✕</span>
+</div>
+<script>
+  // Show mobile tip only on iOS Safari
+  if (/iPhone|iPad/.test(navigator.userAgent) && !window.navigator.standalone) {
+    document.getElementById('mobileTip').style.display = 'block';
+  }
+</script>
+
+<div class="instructions no-print">
+  Tap any card to flip it. Use <strong>Quiz Me</strong> for an interactive, randomized quiz with multiple question types.
+</div>
+
+<div class="controls no-print">
+  <button class="quiz-btn" onclick="openQuizSetup()">Quiz Me</button>
+  <button onclick="flipAll()">Flip All</button>
+  <button onclick="resetAll()">Reset All</button>
+  <button onclick="shuffleCards()">Shuffle</button>
+  <button onclick="window.print()">Print Cards</button>
+</div>
+
+<div class="legend no-print">
+  <div class="legend-title">Marzano's Category Tags</div>
+  <div class="legend-item"><div class="legend-dot dot-a"></div> A = Achievement</div>
+  <div class="legend-item"><div class="legend-dot dot-b"></div> B = Both</div>
+  <div class="legend-item"><div class="legend-dot dot-c"></div> C = Change</div>
+  <div class="legend-item"><div class="legend-dot dot-d"></div> D = Day-to-day</div>
+  <div class="legend-item"><div class="legend-dot dot-s"></div> S = Status quo</div>
+</div>
+
+<div class="card-grid" id="cardGrid">
+
+  <!-- 1. Affirmation -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">1</div><div class="card-tag tag-c">C</div>
+        <div class="card-title">Affirmation</div>
+        <div class="card-hint">What does the leader celebrate?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Recognizes and celebrates accomplishments and acknowledges failures.<br><em style="color:#888;font-size:0.75rem;">Think: "Affirm" = confirm value.</em></div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">1</div>
+        <div class="card-definition">Recognizes and celebrates accomplishments and acknowledges failures.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Affirm" = confirm value. Celebrates wins AND acknowledges failures. Different from Contingent Rewards (rewards only).</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Change Agent -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">2</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Change Agent</div>
+        <div class="card-hint">What does the leader challenge?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Is willing to challenge and actively challenges the status quo.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">2</div>
+        <div class="card-definition">Is willing to challenge and actively challenges the status quo.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> An "agent" of change — doesn't accept "we've always done it this way."</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Contingent Rewards -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">3</div><div class="card-tag tag-b">B</div>
+        <div class="card-title">Contingent Rewards</div>
+        <div class="card-hint">What does the leader reward?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Recognizes and rewards individual accomplishments.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">3</div>
+        <div class="card-definition">Recognizes and rewards individual accomplishments.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Contingent" = conditional on performance. Rewards only. Different from Affirmation (which also acknowledges failures).</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Communication -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">4</div><div class="card-tag tag-b">B</div>
+        <div class="card-title">Communication</div>
+        <div class="card-hint">What lines does the leader establish?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Establishes strong lines of communication with and among teachers and students.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">4</div>
+        <div class="card-definition">Establishes strong lines of communication with and among teachers and students.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "With AND among" — leader communicates AND creates systems so others communicate too.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Culture -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">5</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Culture</div>
+        <div class="card-hint">What does the leader foster?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Fosters shared beliefs and a sense of community and cooperation.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">5</div>
+        <div class="card-definition">Fosters shared beliefs and a sense of community and cooperation.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Culture = the "feel" of the school. Three keywords: shared beliefs, community, cooperation.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Discipline -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">6</div><div class="card-tag tag-s">S</div>
+        <div class="card-title">Discipline</div>
+        <div class="card-hint">What does the leader protect?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Protects teachers from issues and influences that would detract from their teaching time or focus.<br><em style="color:#888;font-size:0.75rem;">NOT student discipline!</em></div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">6</div>
+        <div class="card-definition">Protects teachers from issues and influences that would detract from their teaching time or focus.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> TRICKY — NOT student discipline! Think "disciplined protection" — the leader shields teachers so they can focus.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Flexibility -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">7</div><div class="card-tag tag-s">S</div>
+        <div class="card-title">Flexibility</div>
+        <div class="card-hint">What does the leader adapt?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Adapts leadership behavior to the needs of the current situation and is comfortable with dissent.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">7</div>
+        <div class="card-definition">Adapts leadership behavior to the needs of the current situation and is comfortable with dissent.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Two parts: (1) adapts to situation, (2) comfortable with dissent. A flexible leader bends, doesn't break.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Focus -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">8</div><div class="card-tag tag-b">B</div>
+        <div class="card-title">Focus</div>
+        <div class="card-hint">What does the leader keep at the forefront?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Establishes clear goals and keeps those goals in the forefront of the school's attention.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">8</div>
+        <div class="card-definition">Establishes clear goals and keeps those goals in the forefront of the school's attention.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Two actions: (1) establishes clear goals, (2) keeps them front and center.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Ideals/Beliefs -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">9</div><div class="card-tag tag-c">C</div>
+        <div class="card-title">Ideals / Beliefs</div>
+        <div class="card-hint">What does the leader communicate and operate from?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Communicates and operates from strong ideals and beliefs about schooling.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">9</div>
+        <div class="card-definition">Communicates and operates from strong ideals and beliefs about schooling.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> The leader's personal "why." They communicate beliefs AND operate from them — actions match convictions.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Input -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">10</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Input</div>
+        <div class="card-hint">Who does the leader involve?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Involves teachers in the design and implementation of important decisions and policies.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">10</div>
+        <div class="card-definition">Involves teachers in the design and implementation of important decisions and policies.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Teachers have input INTO decisions. The leader includes teachers in both designing AND implementing.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Intellectual Stimulation -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">11</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Intellectual Stimulation</div>
+        <div class="card-hint">What does the leader ensure staff discuss?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Ensures faculty and staff are aware of the most current theories and practices and makes discussion of these a regular aspect of the school's culture.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">11</div>
+        <div class="card-definition">Ensures faculty and staff are aware of the most current theories and practices and makes discussion of these a regular aspect of the school's culture.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Stimulate" the intellect. Current theories + regular discussion. Woven into the culture, not a one-time PD.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Involvement in CIA -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">12</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Involvement in Curriculum, Instruction & Assessment</div>
+        <div class="card-hint">Is the leader hands-on or hands-off?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Is directly involved in the design and implementation of curriculum, instruction, and assessment practices.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">12</div>
+        <div class="card-definition">Is directly involved in the design and implementation of curriculum, instruction, and assessment practices.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> INVOLVEMENT = hands-on, doing it. vs. KNOWLEDGE = knowing about it.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Knowledge of CIA -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">13</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Knowledge of Curriculum, Instruction & Assessment</div>
+        <div class="card-hint">What is the leader knowledgeable about?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Is knowledgeable about current curriculum, instruction, and assessment practices.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">13</div>
+        <div class="card-definition">Is knowledgeable about current curriculum, instruction, and assessment practices.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> KNOWLEDGE = staying informed. vs. INVOLVEMENT = actively participating.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. Monitoring/Evaluating -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">14</div><div class="card-tag tag-s">S</div>
+        <div class="card-title">Monitoring / Evaluating</div>
+        <div class="card-hint">What does the leader monitor?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Monitors the effectiveness of school practices and their impact on student learning.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">14</div>
+        <div class="card-definition">Monitors the effectiveness of school practices and their impact on student learning.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Are our practices WORKING? Checks results and evaluates impact on learning.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Optimizer -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">15</div><div class="card-tag tag-c">C</div>
+        <div class="card-title">Optimizer</div>
+        <div class="card-hint">What does the leader inspire?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Inspires and leads new and challenging innovations.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">15</div>
+        <div class="card-definition">Inspires and leads new and challenging innovations.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> The "cheerleader" for innovation — optimistic energy driving people to try new things.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. Order -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">16</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Order</div>
+        <div class="card-hint">What does the leader establish?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Establishes a set of standard operating procedures and routines.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">16</div>
+        <div class="card-definition">Establishes a set of standard operating procedures and routines.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> SOPs, handbooks, routines. The predictable structure that keeps the building running.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. Outreach -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">17</div><div class="card-tag tag-s">S</div>
+        <div class="card-title">Outreach</div>
+        <div class="card-hint">Who does the leader advocate to?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Is an advocate and spokesperson for the school to all stakeholders.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">17</div>
+        <div class="card-definition">Is an advocate and spokesperson for the school to all stakeholders.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Out-reach" = reaching outside the school. Advocate + spokesperson to community.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18. Relationships -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">18</div><div class="card-tag tag-d">D</div>
+        <div class="card-title">Relationships</div>
+        <div class="card-hint">What personal aspects does the leader demonstrate awareness of?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Demonstrates awareness of the personal aspects of teachers and staff.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">18</div>
+        <div class="card-definition">Demonstrates awareness of the personal aspects of teachers and staff.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Personal aspects" is the key. Knows their people as humans — birthdays, families, life events.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19. Resources -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">19</div><div class="card-tag tag-a">A</div>
+        <div class="card-title">Resources</div>
+        <div class="card-hint">What does the leader provide to teachers?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Provides teachers with materials and professional development necessary for the successful execution of their jobs.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">19</div>
+        <div class="card-definition">Provides teachers with materials and professional development necessary for the successful execution of their jobs.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Two things: (1) materials, (2) professional development. Securing what teachers need to succeed.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20. Situational Awareness -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">20</div><div class="card-tag tag-s">S</div>
+        <div class="card-title">Situational Awareness</div>
+        <div class="card-hint">What undercurrents is the leader aware of?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Is aware of the details and undercurrents in the running of the school and uses this information to address current and potential problems.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">20</div>
+        <div class="card-definition">Is aware of the details and undercurrents in the running of the school and uses this information to address current and potential problems.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> Key word: "undercurrents." Senses tensions and unspoken dynamics. Proactive, not reactive.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 21. Visibility -->
+  <div class="card" onclick="this.classList.toggle('flipped')">
+    <div class="card-inner">
+      <div class="card-front">
+        <div class="card-number">21</div><div class="card-tag tag-d">D</div>
+        <div class="card-title">Visibility</div>
+        <div class="card-hint">Where is the leader seen?</div>
+        <div class="flip-prompt">tap to flip</div>
+        <div class="print-definition" style="margin-top:14px;font-size:0.82rem;line-height:1.5;color:#333;">Has quality contact and interactions with teachers and students.</div>
+      </div>
+      <div class="card-back">
+        <div class="card-number">21</div>
+        <div class="card-definition">Has quality contact and interactions with teachers and students.</div>
+        <div class="card-memory-tip"><strong>Tip:</strong> "Quality" is key — not just walking around, but meaningful interactions. Present AND engaged.</div>
+        <div class="flip-prompt">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Commonly confused pairs -->
+<div class="legend no-print" style="margin-top:30px; flex-direction:column; align-items:flex-start;">
+  <div class="legend-title" style="margin-bottom:10px;">Commonly Confused Pairs for the Test</div>
+  <div style="font-size:0.82rem; line-height:1.7; color:#333;">
+    <strong>Affirmation vs. Contingent Rewards:</strong> Affirmation celebrates AND acknowledges failures. Contingent Rewards only rewards.<br>
+    <strong>Involvement vs. Knowledge (CIA):</strong> Involvement = hands-on. Knowledge = being informed.<br>
+    <strong>Focus vs. Ideals/Beliefs:</strong> Focus = specific goals front and center. Ideals = deep personal convictions.<br>
+    <strong>Discipline vs. Order:</strong> Discipline = protecting from distractions. Order = SOPs and routines.<br>
+    <strong>Visibility vs. Relationships:</strong> Visibility = quality contact. Relationships = personal awareness of staff.<br>
+    <strong>Situational Awareness vs. Monitoring:</strong> Sit. Awareness = undercurrents. Monitoring = formally evaluating effectiveness.<br>
+    <strong>Communication vs. Outreach:</strong> Communication = internal. Outreach = external advocacy.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     QUIZ OVERLAY
+     ══════════════════════════════════════════════ -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-container">
+
+    <!-- Setup Screen -->
+    <div class="quiz-setup" id="quizSetup">
+      <div class="quiz-header" style="border-radius:16px 16px 0 0;">
+        <div class="quiz-header-left">
+          <h2>Quiz Setup</h2>
+          <div class="quiz-subtitle">Customize your quiz</div>
+        </div>
+        <button class="quiz-close" onclick="closeQuiz()">&times;</button>
+      </div>
+      <div style="padding:28px;">
+        <div class="setup-option-group">
+          <label>Number of Questions</label>
+          <div class="setup-choices" id="countChoices">
+            <div class="setup-choice" data-val="10" onclick="pickSetup(this,'count')">10</div>
+            <div class="setup-choice active" data-val="21" onclick="pickSetup(this,'count')">All 21</div>
+          </div>
+        </div>
+        <div class="setup-option-group">
+          <label>Question Style</label>
+          <div class="setup-choices" id="styleChoices">
+            <div class="setup-choice" data-val="term" onclick="pickSetup(this,'style')">Show Definition → Guess Term</div>
+            <div class="setup-choice" data-val="def" onclick="pickSetup(this,'style')">Show Term → Guess Definition</div>
+            <div class="setup-choice active" data-val="mix" onclick="pickSetup(this,'style')">Mix It Up</div>
+            <div class="setup-choice" data-val="scenario" onclick="pickSetup(this,'style')">Scenarios Only</div>
+          </div>
+        </div>
+        <button class="btn-start-quiz" onclick="startQuiz()">Start Quiz</button>
+      </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="quizQuestion" style="display:none;">
+      <div class="quiz-header">
+        <div class="quiz-header-left">
+          <h2 id="qHeaderTitle">Question 1 of 21</h2>
+          <div class="quiz-subtitle" id="qHeaderType">Mixed Mode</div>
+        </div>
+        <button class="quiz-close" onclick="closeQuiz()">&times;</button>
+      </div>
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="quiz-score-strip">
+        <span class="score-correct" id="scoreCorrect">0 Correct</span>
+        <span class="score-wrong" id="scoreWrong">0 Wrong</span>
+        <span class="score-remaining" id="scoreRemaining">21 Left</span>
+      </div>
+      <div class="quiz-body">
+        <div class="quiz-question-type" id="qType">DEFINITION → TERM</div>
+        <div class="quiz-question" id="qText"></div>
+        <div class="quiz-options" id="qOptions"></div>
+        <div class="quiz-feedback" id="qFeedback"></div>
+      </div>
+      <div class="quiz-actions">
+        <button class="quiz-btn-next" id="btnNext" onclick="nextQuestion()" disabled>Next Question</button>
+        <button class="quiz-btn-finish" id="btnFinish" onclick="showResults()">See Results</button>
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="quiz-results" id="quizResults">
+      <div class="quiz-header" style="border-radius:16px 16px 0 0;">
+        <div class="quiz-header-left">
+          <h2>Quiz Complete!</h2>
+          <div class="quiz-subtitle">Here's how you did</div>
+        </div>
+        <button class="quiz-close" onclick="closeQuiz()">&times;</button>
+      </div>
+      <div style="padding:32px 28px;">
+        <div class="result-score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="60"/>
+            <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="60" stroke="#2e7d32"
+              stroke-dasharray="377" stroke-dashoffset="377"/>
+          </svg>
+          <div class="result-score-text">
+            <div class="pct" id="resPct">0%</div>
+            <div class="lbl">Score</div>
+          </div>
+        </div>
+        <div class="result-breakdown">
+          <div class="rb-item rb-correct"><div class="rb-num" id="resCorrect">0</div><div class="rb-lbl">Correct</div></div>
+          <div class="rb-item rb-wrong"><div class="rb-num" id="resWrong">0</div><div class="rb-lbl">Wrong</div></div>
+        </div>
+        <div class="result-missed" id="resMissed"></div>
+        <div class="result-actions">
+          <button class="btn-retry" onclick="retryQuiz()">Try Again (All 21)</button>
+          <button class="btn-missed-only" id="btnMissedOnly" onclick="retryMissed()">Retry Missed Only</button>
+          <button class="btn-close-results" onclick="closeQuiz()">Back to Cards</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const DATA = [
+  { id:1, name:"Affirmation", tag:"C",
+    def:"Recognizes and celebrates accomplishments and acknowledges failures.",
+    tip:"\"Affirm\" = confirm value. Celebrates wins AND acknowledges failures.",
+    scenario:"A principal sends a personal note to a teacher whose innovative lesson didn't produce the expected results, acknowledging the effort and encouraging her to refine the approach.",
+    confusedWith:["Contingent Rewards","Relationships"] },
+  { id:2, name:"Change Agent", tag:"A",
+    def:"Is willing to challenge and actively challenges the status quo.",
+    tip:"An \"agent\" of change — won't accept \"we've always done it this way.\"",
+    scenario:"A principal proposes replacing the school's outdated disciplinary system with a restorative justice model, despite pushback from veteran staff.",
+    confusedWith:["Optimizer","Flexibility"] },
+  { id:3, name:"Contingent Rewards", tag:"B",
+    def:"Recognizes and rewards individual accomplishments.",
+    tip:"\"Contingent\" = conditional on performance. Rewards accomplishments only (unlike Affirmation).",
+    scenario:"A principal gives a teacher a gift card and public recognition at a faculty meeting for achieving the highest student growth scores in the building.",
+    confusedWith:["Affirmation","Communication"] },
+  { id:4, name:"Communication", tag:"B",
+    def:"Establishes strong lines of communication with and among teachers and students.",
+    tip:"Key phrase: \"with AND among.\" Creates systems so everyone communicates effectively.",
+    scenario:"A principal creates a weekly newsletter and establishes team communication protocols so grade-level teams share information consistently.",
+    confusedWith:["Outreach","Visibility"] },
+  { id:5, name:"Culture", tag:"A",
+    def:"Fosters shared beliefs and a sense of community and cooperation.",
+    tip:"Culture = the \"feel\" of the school. Three words: shared beliefs, community, cooperation.",
+    scenario:"A principal organizes monthly community circles, shared traditions, and articulates core beliefs that unite the staff around a common purpose.",
+    confusedWith:["Ideals/Beliefs","Communication"] },
+  { id:6, name:"Discipline", tag:"S",
+    def:"Protects teachers from issues and influences that would detract from their teaching time or focus.",
+    tip:"NOT student discipline! Think \"disciplined protection\" — shielding teachers from distractions.",
+    scenario:"A principal handles a parent complaint directly instead of interrupting the teacher's class, and limits unnecessary meetings so teachers can focus on instruction.",
+    confusedWith:["Order","Monitoring/Evaluating"] },
+  { id:7, name:"Flexibility", tag:"S",
+    def:"Adapts leadership behavior to the needs of the current situation and is comfortable with dissent.",
+    tip:"Two parts: (1) adapts to situation, (2) comfortable with dissent.",
+    scenario:"When teachers disagree with a new initiative, the principal listens openly, adjusts the timeline, and modifies the rollout plan based on their feedback.",
+    confusedWith:["Situational Awareness","Input"] },
+  { id:8, name:"Focus", tag:"B",
+    def:"Establishes clear goals and keeps those goals in the forefront of the school's attention.",
+    tip:"Two actions: (1) establishes clear goals, (2) keeps them front and center.",
+    scenario:"A principal sets a goal of 85% proficiency on state reading tests and references this goal in every staff meeting, hallway conversation, and newsletter.",
+    confusedWith:["Ideals/Beliefs","Optimizer"] },
+  { id:9, name:"Ideals/Beliefs", tag:"C",
+    def:"Communicates and operates from strong ideals and beliefs about schooling.",
+    tip:"The leader's personal \"why\" — deep convictions that drive their actions.",
+    scenario:"A principal frequently shares her conviction that every child can learn at high levels and makes decisions that consistently reflect this belief.",
+    confusedWith:["Focus","Culture"] },
+  { id:10, name:"Input", tag:"A",
+    def:"Involves teachers in the design and implementation of important decisions and policies.",
+    tip:"Teachers have input INTO decisions. Both designing AND implementing.",
+    scenario:"Before adopting a new grading policy, the principal forms a committee of teachers to research options, draft the policy, and plan how it will be implemented.",
+    confusedWith:["Flexibility","Communication"] },
+  { id:11, name:"Intellectual Stimulation", tag:"A",
+    def:"Ensures faculty and staff are aware of the most current theories and practices and makes discussion of these a regular aspect of the school's culture.",
+    tip:"\"Stimulate\" the intellect. Current theories + regular discussion — woven into culture.",
+    scenario:"A principal starts each faculty meeting with a 10-minute discussion of a current educational research article and encourages teachers to experiment with new strategies.",
+    confusedWith:["Knowledge of CIA","Resources"] },
+  { id:12, name:"Involvement in Curriculum, Instruction & Assessment", tag:"A",
+    def:"Is directly involved in the design and implementation of curriculum, instruction, and assessment practices.",
+    tip:"INVOLVEMENT = hands-on, in the trenches. Different from Knowledge (just knowing).",
+    scenario:"A principal co-plans a lesson with a math team, helps design the common assessment, and participates in analyzing the results.",
+    confusedWith:["Knowledge of CIA","Monitoring/Evaluating"] },
+  { id:13, name:"Knowledge of Curriculum, Instruction & Assessment", tag:"A",
+    def:"Is knowledgeable about current curriculum, instruction, and assessment practices.",
+    tip:"KNOWLEDGE = being informed and current about best practices (not doing them).",
+    scenario:"During a post-observation conference, the principal references current research on differentiated instruction and suggests evidence-based strategies the teacher could try.",
+    confusedWith:["Involvement in CIA","Intellectual Stimulation"] },
+  { id:14, name:"Monitoring/Evaluating", tag:"S",
+    def:"Monitors the effectiveness of school practices and their impact on student learning.",
+    tip:"Are our practices WORKING? Formally checking results and evaluating impact.",
+    scenario:"A principal reviews quarterly benchmark data, compares it against the school improvement plan, and presents findings to staff about which initiatives are producing results.",
+    confusedWith:["Situational Awareness","Focus"] },
+  { id:15, name:"Optimizer", tag:"C",
+    def:"Inspires and leads new and challenging innovations.",
+    tip:"The \"cheerleader\" for innovation — optimistic energy driving people to try new things.",
+    scenario:"A principal enthusiastically presents a vision for a new STEM lab, gets teachers excited about the possibilities, and personally leads the planning effort.",
+    confusedWith:["Change Agent","Ideals/Beliefs"] },
+  { id:16, name:"Order", tag:"A",
+    def:"Establishes a set of standard operating procedures and routines.",
+    tip:"SOPs, handbooks, routines. The structure that keeps the building running predictably.",
+    scenario:"A principal creates a detailed staff handbook with procedures for fire drills, attendance reporting, grading deadlines, and hallway transitions.",
+    confusedWith:["Discipline","Focus"] },
+  { id:17, name:"Outreach", tag:"S",
+    def:"Is an advocate and spokesperson for the school to all stakeholders.",
+    tip:"\"Out-reach\" = reaching outside the school. The principal is the school's public face.",
+    scenario:"A principal speaks at a school board meeting to advocate for additional funding and regularly attends community events to represent the school.",
+    confusedWith:["Communication","Visibility"] },
+  { id:18, name:"Relationships", tag:"D",
+    def:"Demonstrates awareness of the personal aspects of teachers and staff.",
+    tip:"\"Personal aspects\" is key. Knows people as humans — birthdays, families, life events.",
+    scenario:"A principal remembers that a teacher's mother has been ill, checks in regularly, and sends a card when the mother passes away.",
+    confusedWith:["Visibility","Affirmation"] },
+  { id:19, name:"Resources", tag:"A",
+    def:"Provides teachers with materials and professional development necessary for the successful execution of their jobs.",
+    tip:"Two things: (1) materials, (2) professional development.",
+    scenario:"A principal secures grant funding to purchase new science lab equipment and arranges for teachers to attend a summer training institute.",
+    confusedWith:["Contingent Rewards","Input"] },
+  { id:20, name:"Situational Awareness", tag:"S",
+    def:"Is aware of the details and undercurrents in the running of the school and uses this information to address current and potential problems.",
+    tip:"Key word: \"undercurrents.\" Senses tensions and unspoken dynamics. Proactive.",
+    scenario:"A principal notices growing tension between two departments over shared resources and addresses it in a private meeting before it escalates into open conflict.",
+    confusedWith:["Monitoring/Evaluating","Flexibility"] },
+  { id:21, name:"Visibility", tag:"D",
+    def:"Has quality contact and interactions with teachers and students.",
+    tip:"\"Quality\" is key — not just walking around, but meaningful interactions.",
+    scenario:"A principal spends time each morning greeting students at the door, visits classrooms daily, and eats lunch with different groups of students each week.",
+    confusedWith:["Relationships","Outreach"] }
+];
+
+// ── QUIZ STATE ──
+let quizConfig = { count: 21, style: 'mix' };
+let quizState = { questions:[], current:0, correct:0, wrong:0, missed:[] };
+
+function pickSetup(el, group) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.setup-choice').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (group === 'count') quizConfig.count = parseInt(el.dataset.val);
+  if (group === 'style') quizConfig.style = el.dataset.val;
+}
+
+function openQuizSetup() {
+  document.getElementById('quizOverlay').classList.add('active');
+  document.getElementById('quizSetup').style.display = 'block';
+  document.getElementById('quizQuestion').style.display = 'none';
+  document.getElementById('quizResults').style.display = 'none';
+}
+
+function closeQuiz() {
+  document.getElementById('quizOverlay').classList.remove('active');
+}
+
+// ── BUILD QUIZ ──
+function buildQuestions(pool) {
+  const questions = [];
+  pool.forEach(item => {
+    const qStyle = quizConfig.style === 'mix'
+      ? ['term','def','scenario'][Math.floor(Math.random()*3)]
+      : quizConfig.style;
+
+    if (qStyle === 'term') {
+      // Show definition, pick the term
+      const distractors = getDistractors(item, 3);
+      const options = shuffle_arr([item, ...distractors]).map(d => d.name);
+      questions.push({
+        type: 'DEFINITION → TERM',
+        text: `Which leadership responsibility matches this definition?\n\n"${item.def}"`,
+        options,
+        correct: item.name,
+        item
+      });
+    } else if (qStyle === 'def') {
+      // Show term, pick the definition
+      const distractors = getDistractors(item, 3);
+      const options = shuffle_arr([item, ...distractors]).map(d => d.def);
+      questions.push({
+        type: 'TERM → DEFINITION',
+        text: `What is the definition of "${item.name}"?`,
+        options,
+        correct: item.def,
+        item
+      });
+    } else {
+      // Scenario
+      const distractors = getDistractors(item, 3);
+      const options = shuffle_arr([item, ...distractors]).map(d => d.name);
+      questions.push({
+        type: 'SCENARIO',
+        text: `Which Marzano leadership responsibility is demonstrated in this scenario?\n\n"${item.scenario}"`,
+        options,
+        correct: item.name,
+        item
+      });
+    }
+  });
+  return questions;
+}
+
+function getDistractors(item, n) {
+  // Prefer confused-with items, then random
+  const confused = item.confusedWith
+    .map(name => DATA.find(d => d.name === name))
+    .filter(Boolean);
+
+  const others = DATA.filter(d => d.id !== item.id && !item.confusedWith.includes(d.name));
+  shuffle_arr(others);
+
+  const pool = [...confused, ...others];
+  const seen = new Set([item.id]);
+  const result = [];
+  for (const d of pool) {
+    if (!seen.has(d.id)) { result.push(d); seen.add(d.id); }
+    if (result.length >= n) break;
+  }
+  return result;
+}
+
+function shuffle_arr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── START QUIZ ──
+function startQuiz() {
+  let pool = shuffle_arr([...DATA]);
+  if (quizConfig.count < 21) pool = pool.slice(0, quizConfig.count);
+
+  quizState = { questions: buildQuestions(pool), current: 0, correct: 0, wrong: 0, missed: [] };
+
+  document.getElementById('quizSetup').style.display = 'none';
+  document.getElementById('quizResults').style.display = 'none';
+  document.getElementById('quizQuestion').style.display = 'block';
+  renderQuestion();
+}
+
+function startQuizWithPool(pool) {
+  quizConfig.count = pool.length;
+  quizState = { questions: buildQuestions(pool), current: 0, correct: 0, wrong: 0, missed: [] };
+
+  document.getElementById('quizSetup').style.display = 'none';
+  document.getElementById('quizResults').style.display = 'none';
+  document.getElementById('quizQuestion').style.display = 'block';
+  document.getElementById('quizOverlay').classList.add('active');
+  renderQuestion();
+}
+
+// ── RENDER QUESTION ──
+function renderQuestion() {
+  const q = quizState.questions[quizState.current];
+  const total = quizState.questions.length;
+  const i = quizState.current + 1;
+
+  document.getElementById('qHeaderTitle').textContent = `Question ${i} of ${total}`;
+  document.getElementById('qHeaderType').textContent = quizConfig.style === 'mix' ? 'Mixed Mode' :
+    quizConfig.style === 'scenario' ? 'Scenario Mode' :
+    quizConfig.style === 'term' ? 'Definition → Term' : 'Term → Definition';
+  document.getElementById('progressFill').style.width = ((i-1)/total*100) + '%';
+  document.getElementById('scoreCorrect').textContent = quizState.correct + ' Correct';
+  document.getElementById('scoreWrong').textContent = quizState.wrong + ' Wrong';
+  document.getElementById('scoreRemaining').textContent = (total - i + 1) + ' Left';
+
+  document.getElementById('qType').textContent = q.type;
+  document.getElementById('qText').innerHTML = q.text.replace(/\n/g, '<br>');
+
+  const letters = ['A','B','C','D'];
+  const optHtml = q.options.map((opt, idx) =>
+    `<div class="quiz-option" data-idx="${idx}" onclick="selectAnswer(this)">
+      <div class="option-letter">${letters[idx]}</div>
+      <div>${opt}</div>
+    </div>`
+  ).join('');
+  document.getElementById('qOptions').innerHTML = optHtml;
+
+  document.getElementById('qFeedback').className = 'quiz-feedback';
+  document.getElementById('qFeedback').innerHTML = '';
+  document.getElementById('qFeedback').classList.remove('show');
+
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnNext').style.display = (i < total) ? 'inline-block' : 'none';
+  document.getElementById('btnFinish').style.display = (i === total) ? 'inline-block' : 'none';
+  document.getElementById('btnFinish').disabled = true;
+}
+
+// ── SELECT ANSWER ──
+function selectAnswer(el) {
+  const q = quizState.questions[quizState.current];
+  const chosen = el.querySelector('div:nth-child(2)').textContent;
+  const isCorrect = (chosen === q.correct);
+
+  // Disable all options
+  document.querySelectorAll('.quiz-option').forEach(o => {
+    o.classList.add('disabled');
+    const oText = o.querySelector('div:nth-child(2)').textContent;
+    if (oText === q.correct) o.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    quizState.correct++;
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'quiz-feedback correct-fb show';
+    fb.innerHTML = `<strong>Correct!</strong>${q.item.tip}`;
+  } else {
+    el.classList.add('wrong');
+    quizState.wrong++;
+    quizState.missed.push(q.item);
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'quiz-feedback wrong-fb show';
+    fb.innerHTML = `<strong>Not quite — the answer is ${q.correct}</strong>${q.item.tip}`;
+  }
+
+  document.getElementById('scoreCorrect').textContent = quizState.correct + ' Correct';
+  document.getElementById('scoreWrong').textContent = quizState.wrong + ' Wrong';
+  const left = quizState.questions.length - quizState.current - 1;
+  document.getElementById('scoreRemaining').textContent = left + ' Left';
+
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnFinish').disabled = false;
+}
+
+function nextQuestion() {
+  quizState.current++;
+  renderQuestion();
+}
+
+// ── RESULTS ──
+function showResults() {
+  document.getElementById('quizQuestion').style.display = 'none';
+  document.getElementById('quizResults').style.display = 'block';
+
+  const total = quizState.questions.length;
+  const pct = Math.round(quizState.correct / total * 100);
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resCorrect').textContent = quizState.correct;
+  document.getElementById('resWrong').textContent = quizState.wrong;
+
+  // Animate ring
+  const circumference = 2 * Math.PI * 60; // ~377
+  const offset = circumference - (pct / 100 * circumference);
+  const ring = document.getElementById('ringFill');
+  ring.style.stroke = pct >= 80 ? '#2e7d32' : pct >= 60 ? '#e65100' : '#c62828';
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+  // Progress bar to 100%
+  document.getElementById('progressFill').style.width = '100%';
+
+  // Missed items
+  const missedDiv = document.getElementById('resMissed');
+  if (quizState.missed.length > 0) {
+    let html = '<h3>Review These Responsibilities:</h3>';
+    // Deduplicate
+    const seen = new Set();
+    quizState.missed.forEach(item => {
+      if (seen.has(item.id)) return;
+      seen.add(item.id);
+      html += `<div class="missed-item"><strong>${item.name}</strong><div class="missed-def">${item.def}</div></div>`;
+    });
+    missedDiv.innerHTML = html;
+    document.getElementById('btnMissedOnly').style.display = 'inline-block';
+  } else {
+    missedDiv.innerHTML = '<div style="color:#2e7d32;font-weight:700;font-size:1.1rem;margin:16px 0;">Perfect score! You nailed all 21!</div>';
+    document.getElementById('btnMissedOnly').style.display = 'none';
+  }
+}
+
+function retryQuiz() {
+  quizConfig.count = 21;
+  document.getElementById('quizResults').style.display = 'none';
+  // Reset ring
+  document.getElementById('ringFill').style.strokeDashoffset = 377;
+  startQuiz();
+}
+
+function retryMissed() {
+  // Deduplicate missed
+  const seen = new Set();
+  const pool = [];
+  quizState.missed.forEach(item => {
+    if (!seen.has(item.id)) { seen.add(item.id); pool.push(item); }
+  });
+  document.getElementById('quizResults').style.display = 'none';
+  document.getElementById('ringFill').style.strokeDashoffset = 377;
+  startQuizWithPool(pool);
+}
+
+// ── CARD FUNCTIONS ──
+function flipAll() {
+  document.querySelectorAll('.card').forEach(c => c.classList.add('flipped'));
+}
+function resetAll() {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('flipped'));
+}
+function shuffleCards() {
+  const grid = document.getElementById('cardGrid');
+  const cards = Array.from(grid.children);
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    grid.appendChild(cards[j]);
+    cards.splice(j, 1, cards[i]);
+  }
+  resetAll();
+}
+</script>
+
+</body>
+</html>
